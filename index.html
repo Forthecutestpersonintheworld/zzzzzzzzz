@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tặng Châu trước khi ngủ mỗi ngày ❤️</title>
+
+<style>
+html, body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background: black;
+}
+
+#container {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+}
+
+canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+/* Layer */
+#starsCanvas { z-index: 1; }
+#bgImage, #aura { z-index: 2; }
+#scratchCanvas { 
+    z-index: 3;
+    touch-action: none;
+}
+
+/* Ảnh PNG responsive */
+#bgImage {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.9);
+
+    width: 70vw;              /* 👈 Tỷ lệ theo chiều ngang */
+    max-width: 420px;         /* 👈 Không quá to */
+    height: auto;
+
+    border-radius: 30px;
+    box-shadow: 0 0 40px rgba(255,150,255,0.3);
+
+    transition: transform 3s ease,
+                filter 3s ease,
+                box-shadow 3s ease;
+}
+
+/* Mobile nhỏ hơn nữa */
+@media (max-width: 480px) {
+    #bgImage {
+        width: 65vw;
+        max-width: 320px;
+        border-radius: 25px;
+    }
+}
+
+/* Aura */
+#aura {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 80vw;
+    max-width: 500px;
+    height: 80vw;
+    max-height: 500px;
+
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,150,255,0.4), transparent 70%);
+    filter: blur(80px);
+    opacity: 0;
+    transition: opacity 2s ease;
+}
+
+/* Animation */
+@keyframes dreamySway {
+    0%   { transform: translate(-50%, -50%) scale(1.05) rotate(0deg); }
+    25%  { transform: translate(-50%, -50%) scale(1.06) rotate(0.6deg); }
+    50%  { transform: translate(-50%, -50%) scale(1.07) rotate(0deg); }
+    75%  { transform: translate(-50%, -50%) scale(1.06) rotate(-0.6deg); }
+    100% { transform: translate(-50%, -50%) scale(1.05) rotate(0deg); }
+}
+
+.dream-animation {
+    animation: dreamySway 6s ease-in-out infinite;
+}
+</style>
+</head>
+
+<body>
+<div id="container">
+    <canvas id="starsCanvas"></canvas>
+    <div id="aura"></div>
+    <img src="1.png" id="bgImage">
+    <canvas id="scratchCanvas"></canvas>
+</div>
+
+<audio id="music" src="1.mp3"></audio>
+
+<script>
+const scratchCanvas = document.getElementById("scratchCanvas");
+const scratchCtx = scratchCanvas.getContext("2d");
+
+const starsCanvas = document.getElementById("starsCanvas");
+const starsCtx = starsCanvas.getContext("2d");
+
+const img = document.getElementById("bgImage");
+const music = document.getElementById("music");
+const aura = document.getElementById("aura");
+
+let width, height;
+let isDrawing = false;
+let dreamMode = false;
+
+/* Resize */
+function resize() {
+    width = window.innerWidth;
+    height = window.innerHeight;
+    scratchCanvas.width = starsCanvas.width = width;
+    scratchCanvas.height = starsCanvas.height = height;
+    drawScratchLayer();
+}
+window.addEventListener("resize", resize);
+resize();
+
+/* Scratch layer */
+function drawScratchLayer() {
+    let gradient = scratchCtx.createLinearGradient(0, 0, 0, height);
+    gradient.addColorStop(0, "#1a1a40");
+    gradient.addColorStop(0.5, "#2d1e4f");
+    gradient.addColorStop(1, "#ff66cc");
+
+    scratchCtx.globalCompositeOperation = "source-over";
+    scratchCtx.fillStyle = gradient;
+    scratchCtx.fillRect(0, 0, width, height);
+}
+
+/* Scratch */
+function scratch(x, y) {
+    scratchCtx.globalCompositeOperation = "destination-out";
+    scratchCtx.beginPath();
+    scratchCtx.arc(x, y, 50, 0, Math.PI * 2);
+    scratchCtx.fill();
+}
+
+scratchCanvas.addEventListener("mousedown", e => {
+    isDrawing = true;
+    scratch(e.offsetX, e.offsetY);
+});
+scratchCanvas.addEventListener("mousemove", e => {
+    if (!isDrawing) return;
+    scratch(e.offsetX, e.offsetY);
+});
+scratchCanvas.addEventListener("mouseup", () => isDrawing = false);
+scratchCanvas.addEventListener("mouseleave", () => isDrawing = false);
+
+scratchCanvas.addEventListener("touchstart", () => isDrawing = true);
+scratchCanvas.addEventListener("touchmove", e => {
+    if (!isDrawing) return;
+    const rect = scratchCanvas.getBoundingClientRect();
+    const touch = e.touches[0];
+    scratch(touch.clientX - rect.left, touch.clientY - rect.top);
+});
+scratchCanvas.addEventListener("touchend", () => isDrawing = false);
+
+/* Click kích hoạt Dream Mode */
+scratchCanvas.addEventListener("click", activateDreamMode);
+img.addEventListener("click", activateDreamMode);
+
+function activateDreamMode() {
+    if (dreamMode) return;
+    dreamMode = true;
+
+    music.play().catch(()=>{});
+
+    img.style.transform = "translate(-50%, -50%) scale(1.05)";
+    img.style.filter = "brightness(1.2)";
+    img.style.boxShadow =
+        "0 0 80px rgba(255,180,255,0.6)";
+
+    aura.style.opacity = 1;
+
+    setTimeout(() => {
+        img.classList.add("dream-animation");
+    }, 800);
+
+    createStars(800);
+}
+
+/* Stars */
+let stars = [];
+
+function createStars(count) {
+    stars = [];
+    for (let i = 0; i < count; i++) {
+        stars.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            radius: Math.random() * 1.8,
+            alpha: Math.random(),
+            speed: Math.random() * 0.02
+        });
+    }
+}
+
+createStars(250);
+
+function drawStars() {
+    starsCtx.clearRect(0, 0, width, height);
+
+    stars.forEach(star => {
+        star.alpha += star.speed;
+        if (star.alpha <= 0 || star.alpha >= 1) star.speed *= -1;
+
+        starsCtx.beginPath();
+        starsCtx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+        starsCtx.fillStyle = "rgba(255,255,255," + star.alpha + ")";
+        starsCtx.fill();
+    });
+
+    requestAnimationFrame(drawStars);
+}
+drawStars();
+</script>
+
+</body>
+</html>
